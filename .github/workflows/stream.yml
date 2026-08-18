@@ -9,13 +9,19 @@ jobs:
   live_stream:
     runs-on: ubuntu-latest
     steps:
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip
+          pip3 install --break-system-packages --upgrade gdown
+
+      - name: Download Video from Drive
+        run: |
+          gdown --id 1VuFAe4shU3FE4l9tHjUxn-UuNsVBDpCK -O video.mp4
 
       - name: Start Streaming
         run: |
-          ffmpeg -re -reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5 \
-          -stream_loop -1 -i "${{ secrets.VIDEO_URL }}" \
+          ffmpeg -re -stream_loop -1 -i video.mp4 \
           -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k \
           -pix_fmt yuv420p -g 60 -c:a aac -b:a 128k -ar 44100 \
           -f flv "rtmp://a.rtmp.youtube.com/live2/${{ secrets.STREAM_KEY }}"
